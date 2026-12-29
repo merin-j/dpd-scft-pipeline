@@ -1,55 +1,63 @@
 # DPD-SCFT pipeline
 
-This repository converts a DPD GSD trajectory into an initial SCFT input, runs
-PSCF, identifies the resulting structure, and creates plots.
+A Python workflow for converting a dissipative particle dynamics (DPD) GSD
+trajectory into a real-field (RF) representation, running PSCF, identifying
+the resulting mesophase, and generating PNG or HTML plots.
 
-The repository assumes an existing ".gsd" file from simulation. 
-An example script to produce simulations for diblock is provided with scripts.
+The pipeline includes an example DPD trajectory and an optional HOOMD-blue
+script for producing additional trajectories.
 
+## Pipeline
+
+The end-to-end workflow:
+
+1. Reads a DPD trajectory in GSD format.
+2. Generates a volume map with VMD.
+3. Converts the volume map into an RF file.
+4. Creates PSCF parameter and command files.
+5. Runs PSCF in 3D.
+6. Identifies the structure from scattering/reflection information.
+7. Generates static and interactive plots.
 
 ## Requirements
 
-The end-to-end workflow requires:
-
 - Python 3 and `pip`
-- VMD, available as the `vmd` command and built with support for reading GSD
-  trajectories
-- PSCF++, with the 3D executable `pscf_pc` available on `PATH`
-- The Python packages listed below
+- VMD available as `vmd`, with GSD trajectory support
+- PSCF++ with `pscf_pc -d 3` available on `PATH`
+- A working Python environment for the packages listed below
 
-The repository's `pyproject.toml` currently does not declare the runtime Python
-dependencies, so install them explicitly. From the repository root:
+Some PSCF++ installations provide `pscf_rpc` instead of `pscf_pc`. In that
+case, update the executable name in
+[`scripts/diblock_dpd_scf_end_to_end.sh`](scripts/diblock_dpd_scf_end_to_end.sh).
+
+The Python dependencies are not currently declared in `pyproject.toml`, so
+install the runtime packages explicitly:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install numpy scipy gsd matplotlib pyvista homcloud logistro
+python -m pip install \
+  numpy scipy gsd matplotlib pyvista homcloud logistro \
+  trame trame-vtk trame-vuetify vtk nest-asyncio2
 python -m pip install -e .
 ```
 
-Check that the external programs are on `PATH`:
+Verify the external executables:
 
 ```bash
 command -v vmd
 command -v pscf_pc
 ```
 
-The PSCF command-line options may vary by installation; the pipeline invokes
-`pscf_pc -d 3`. Make sure the PSCF executable and its required runtime files are
-configured for your system.
-PSCF functions used ` diblock_dpd_scf_end_to_end.sh ' also is adapted in accordance to
-PSCF++ upgrades.
+VMD must be able to open the supplied GSD trajectory. The PSCF executable and
+its runtime configuration must also match the installed PSCF++ version.
 
+## Quick start
 
-VMD must be able to open the supplied `.gsd` file.
-
-## Run the complete workflow
-
-The following example uses the trajectory currently included in
-`examples/dpd/A_5_B_15/`. Replace `chi_AB` and the input path as appropriate for
-your simulation. Run the wrapper from `scripts/`, because it calls the Python
-scripts by their local filenames:
+The following example uses the trajectory included in
+`examples/dpd/A_5_B_15/`. Run the wrapper from `scripts/` because the wrapper
+and its Python helpers use relative script names:
 
 ```bash
 cd scripts
@@ -60,57 +68,77 @@ bash diblock_dpd_scf_end_to_end.sh \
   1e-5 Iterator 0.0 False orthorhombic P_1
 ```
 
-Arguments, in order:
+The arguments are positional and must be supplied in this order:
 
-1. DPD trajectory (`.gsd`)
-2. Output root directory
-3. A block length (`N_A`)
-4. B block length (`N_B`)
-5. Cubic box length (`L`)
-6. DPD A-B interaction parameter (`Adiff`)
-7. SCFT `Nχ_AB` (`chi_AB`)
-8. Random seed (used to label the output directory)
-9. VMD volume-map grid resolution
-10. SCFT convergence tolerance (optional; default `0.00001`)
-11. PSCF iterator name (optional; default `Iterator`)
-12. Volume-fraction correction (optional; default `0.0`)
-13. Symmetry flag, `True` or `False` (optional; default `False`)
-14. Crystal system (optional; default `orthorhombic`)
-15. Space group (optional; default `P_1`)
+| Position | Argument | Description |
+| --- | --- | --- |
+| 1 | GSD trajectory | Input DPD trajectory |
+| 2 | Output root | Parent directory for generated results |
+| 3 | `N_A` | A-block length |
+| 4 | `N_B` | B-block length |
+| 5 | `L` | Cubic box length |
+| 6 | `Adiff` | DPD A-B interaction parameter |
+| 7 | `Nχ_AB` | SCFT interaction parameter |
+| 8 | Random seed | Used in the output directory name |
+| 9 | Resolution | VMD volume-map grid resolution |
+| 10 | Convergence | PSCF tolerance; default `1e-5` |
+| 11 | Iterator | PSCF iterator name; default `Iterator` |
+| 12 | Phi correction | Volume-fraction correction; default `0.0` |
+| 13 | Symmetry | `True` or `False`; default `False` |
+| 14 | Crystal system | Default `orthorhombic` |
+| 15 | Space group | Default `P_1` |
 
-The example uses `20.0` for `Nχ_AB`; it is a sample value, not inferred from the
-trajectory. The wrapper creates an output directory under `../results/`, then
-generates RF and parameter files, runs PSCF, runs structure identification on
-the resulting `c_*.rf`, and saves PNG and HTML plots. The structure result and
-prominent scattering information are appended to the output `log`.
+`20.0` in the example is a sample `Nχ_AB` value, not a value inferred from the
+trajectory. Replace it with a parameter appropriate for the simulation.
+
+The wrapper creates a run directory below the output root, for example:
+
+```text
+results/
+└── A_5_B_15_Nchi_20.0/
+    └── L_17.0/
+        └── AB_5_15_L_17.0_Adiff_45.0_seed_40176/
+```
+
+Generated files include RF and PSCF parameter files, PSCF logs, scattering
+and structure-identification results, and plots. The structure result and
+prominent scattering information are appended to the PSCF `log`.
 
 ## Run structure identification separately
 
-After a successful SCFT run, you can rerun the structure-identification step
-from `scripts/`. Use the output directory created by the wrapper and the
-corresponding `c_*.rf` filename:
+After an SCFT run, rerun structure identification from `scripts/`:
 
 ```bash
-python structure_identification.py \
+python3 structure_identification.py \
   --output_folder "../results/A_5_B_15_Nchi_20.0/L_17.0/AB_5_15_L_17.0_Adiff_45.0_seed_40176" \
   --rfile "c_AB_5_15_L_17.0.rf"
 ```
 
-This script reads the A-component volume fraction from the output `log` and
-selects the minority component for topology analysis.
+The script reads the A-component volume fraction from the run's `log` and
+uses the selected RF file for topology/scattering analysis.
 
+## Generate an additional DPD trajectory
 
-### Output
+The workflow expects an existing GSD trajectory. To create one with
+[`scripts/AB_diblock.py`](scripts/AB_diblock.py), install a compatible
+HOOMD-blue 4 environment and ensure that the required GPU or CPU resources are
+available. DPD production runs can be long and are not required when using the
+included example trajectory.
 
-All outputs are saved in ../results  folder. 'log' produced using PSCF++ file contains the final free energy value.
-Log file is also updated with identified structural information.
+## Project layout
 
-## Optional: generate a DPD trajectory
+```text
+examples/                Example GSD trajectories
+main_paper_figures/      Reference data and figures
+scripts/                 End-to-end and standalone workflow scripts
+src/dpd_scft/            Pipeline modules
+```
 
-The end-to-end wrapper above expects an existing GSD trajectory. To generate
-one with `scripts/AB_diblock.py`, install a compatible HOOMD-blue 4 environment
-and ensure the required GPU is available. That simulation runs a long
-trajectory and is not required when using an existing `.gsd` file.
+## Notes
 
-
-
+- PSCF command-line options can differ between versions; confirm the selected
+  executable and options for your PSCF++ installation.
+- The workflow can take substantial disk space and runtime, especially for
+  large trajectories and fine volume-map grids.
+- Check the generated PSCF `log` for convergence and simulation errors before
+  relying on downstream structure-identification results.
