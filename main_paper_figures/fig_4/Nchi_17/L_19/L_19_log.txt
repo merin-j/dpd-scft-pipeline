@@ -1,0 +1,11 @@
+Folder		Free_Energy		Phi_A		NchiAB		Topology		Morphology		Q_ratios
+AB_5_15_L_19_Adiff_45_seed_45643		1000.0		0.25		17.0		None		None		[]
+AB_5_15_L_19_Adiff_45_seed_34506		1000.0		0.25		17.0		None		None		[]
+AB_5_15_L_19_Adiff_45_seed_31489		2.18735403704		0.25		17.0		RodPacking		None		[1.         1.15195748 1.33011739 1.52545273 1.75960744]
+AB_5_15_L_19_Adiff_45_seed_26041		1000.0		0.25		17.0		None		None		[]
+AB_5_15_L_19_Adiff_45_seed_25698		1000.0		0.25		17.0		None		None		[]
+AB_5_15_L_19_Adiff_45_seed_23529		1000.0		0.25		17.0		None		None		[]
+AB_5_15_L_19_Adiff_45_seed_19222		1000.0		0.25		17.0		None		None		[]
+AB_5_15_L_19_Adiff_45_seed_14855		1000.0		0.25		17.0		None		None		[]
+AB_5_15_L_19_Adiff_45_seed_13224		1000.0		0.25		17.0		None		None		[]
+AB_5_15_L_19_Adiff_45_seed_11969		1000.0		0.25		17.0		None		None		[]

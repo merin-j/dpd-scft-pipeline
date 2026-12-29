@@ -1,0 +1,4 @@
+Folder		Free_Energy		Phi_A		NchiAB		Topology		Morphology		Q_ratios
+AB_5_15_L_25_Adiff_45_seed_23231		3.15200984345		0.25		25.0		DoubleNetwork		None		[1.         1.07704286 1.11441435 1.4697011  1.49730402]
+AB_5_15_L_25_Adiff_45_seed_31715		3.14671598112		0.25		25.0		RodPacking		Hexagonal		[1.         1.05674647 1.27150092 1.41420889 1.57763248]
+AB_5_15_L_25_Adiff_45_seed_22877		3.15032403339		0.25		25.0		None		Hexagonal		[1.         1.03736522 1.06427473 1.44087703 1.46037005]

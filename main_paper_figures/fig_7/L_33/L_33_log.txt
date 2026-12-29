@@ -1,0 +1,2 @@
+Folder		Free_Energy		Phi_A		NchiAB		Topology		Morphology		Q_ratios
+AB_5_15_L_33_Adiff_45_seed_31142		3.15185807795		0.25		25.0		SingleNetwork		Gyroid		[1.         1.08336168 1.47433812 1.53210531 1.82957555]

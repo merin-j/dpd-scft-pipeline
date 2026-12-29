@@ -1,0 +1,11 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dpd-scft"
+version = "0.1.0"
+description = "Utilities for the DPD-SCFT pipeline"
+
+[tool.setuptools.packages.find]
+where = ["src"]
